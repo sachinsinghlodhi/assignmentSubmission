@@ -167,19 +167,3 @@ Exports ALL matching results as a CSV file download (no pagination limit).
 ├── biome.json
 └── package.json
 ```
-
-## Design Decisions
-
-1. **SQLite over Firestore/external DB**: Local, zero-config, no credentials needed. The reviewer can `npm run setup && npm run dev` and everything works.
-
-2. **Pre-computed `company_tech_categories`**: Instead of running `JOIN tech_index ON company_technologies` at query time for every "2+ techs in Advertising" query, we materialize the join result at seed time. This turns a correlated subquery with a join into a simple indexed lookup.
-
-3. **Server-side pagination**: Only the current page is fetched from SQLite. The frontend never holds the full 6,689 rows in memory.
-
-4. **Dynamic SQL builder with parameterized queries**: All user inputs are passed as `?` parameters to prevent SQL injection. Sort columns are validated against a whitelist.
-
-5. **Zod strict validation**: All API inputs are validated against a strict Zod schema that rejects unknown fields, out-of-range values, and incorrect types. This prevents malformed payloads from reaching the database layer.
-
-6. **Fuzzy typeahead with Levenshtein distance**: The technology dropdown supports misspellings (e.g., "jQueri" matches "jQuery") using a combination of subsequence matching and edit distance, with thresholds scaled by query length.
-
-7. **Full-result export**: CSV/JSON export fetches ALL matching results server-side (not just the current page), ensuring complete data downloads regardless of pagination settings.
